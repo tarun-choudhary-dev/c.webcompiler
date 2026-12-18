@@ -208,7 +208,7 @@ els.inputBar?.addEventListener('submit', (event) => {
   const value = els.stdinInput.value;
   if (!liveWriter) return;
   if (liveWriter.write(value + '\n')) {
-    appendOutput(value + '\n', 'out-stdin');
+    echoTypedLine(value);
     els.stdinInput.value = '';
   } else {
     appendOutput('# input not sent (buffer full or input closed)\n', 'out-warn');
@@ -241,7 +241,40 @@ function setBusy(next) {
   if (ISOLATED && next) armInputBar();
 }
 
+/* The echo of a typed line belongs under the prompt that asked for it, never
+   above it. The prompt is printed by the program, so when the output so far
+   still ends with a newline the prompt has not reached the page yet: the echo
+   is held and printed after the next piece of output, which is the prompt. */
+let outEndsWithNewline = true;
+let pendingEcho = null;
+
 function appendOutput(text, cls) {
+  if (pendingEcho !== null) {
+    const held = pendingEcho;
+    pendingEcho = null;
+    rawAppend(text, cls);
+    rawAppend(held, 'out-stdin');
+    outEndsWithNewline = true;
+    return;
+  }
+  rawAppend(text, cls);
+  outEndsWithNewline = /\n$/.test(text);
+}
+
+function echoTypedLine(value, cls) {
+  const line = value + '\n';
+  if (outEndsWithNewline === false) { rawAppend(line, cls || 'out-stdin'); return; }
+  pendingEcho = line;
+  setTimeout(() => {
+    if (pendingEcho === null) return;
+    const held = pendingEcho;
+    pendingEcho = null;
+    rawAppend(held, cls || 'out-stdin');
+    outEndsWithNewline = true;
+  }, 2500);
+}
+
+function rawAppend(text, cls) {
   const span = document.createElement('span');
   if (cls) span.className = cls;
   span.textContent = text;
@@ -249,7 +282,7 @@ function appendOutput(text, cls) {
   els.output.scrollTop = els.output.scrollHeight;
 }
 
-function clearOutput() { els.output.textContent = ''; }
+function clearOutput() { els.output.textContent = ''; pendingEcho = null; outEndsWithNewline = true; }
 
 function showPane(name) {
   document.querySelectorAll('.ptab').forEach(b => b.classList.toggle('active', b.dataset.pane === name));

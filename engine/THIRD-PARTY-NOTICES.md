@@ -1,18 +1,13 @@
-# Third party notices: the C engine
+# Third-party notices for the local distribution candidate
 
-The code written for webcompiler.online is licensed under the GNU Affero General
-Public License, version 3 or later (AGPL-3.0-or-later); see `../LICENSE`. Nothing
-below is relicensed by it, and every component is redistributed unmodified.
+This file is an audit aid, not a declaration that redistribution is approved. See the [Phase 4A license inventory](docs/PHASE-4A-LICENSE-CLOSURE.md) for the source-to-binary map and open obligations; the [Phase 3 audit](docs/PHASE-3-LICENSE-AUDIT.md) remains the historical baseline.
 
-| Component | Licence | Where | Notice |
-|---|---|---|---|
-| browsercc 0.1.1 wrapper | MIT | `runtime/browsercc-0.1.1/` | `licenses/browsercc-MIT.txt` |
-| Clang and LLD 20.1.2 | Apache-2.0 WITH LLVM exceptions | `runtime/browsercc-0.1.1/clang.wasm`, `lld.wasm` | `licenses/LLVM-20.1.2-LICENSE.txt` |
-| @bjorn3/browser_wasi_shim 0.4.2 | MIT OR Apache-2.0 | `runtime/browser-wasi-shim-0.4.2/` | `licenses/browser-wasi-shim-MIT.txt`, `licenses/browser-wasi-shim-Apache-2.0.txt` |
-| WASI sysroot from wasi-sdk 25 | wasi-libc: Apache-2.0 WITH LLVM exceptions / Apache-2.0 / MIT; musl: MIT; cloudlibc: BSD-2-Clause; dlmalloc: CC0; musl-fts: BSD-3-Clause | `runtime/browsercc-0.1.1/sysroot.tar` | `licenses/` (the wasi-libc texts) |
-| Emscripten-generated JavaScript in the toolchain | MIT / University of Illinois-NCSA | `runtime/browsercc-0.1.1/clang.js`, `lld.js` | `licenses/emscripten-LICENSE-reference.txt` |
+- `browsercc` 0.1.1 wrapper: MIT; the package's `LICENSE` is copied to `dist/licenses/browsercc-MIT.txt`.
+- `@bjorn3/browser_wasi_shim` 0.4.2: MIT OR Apache-2.0; both package license files are copied to `dist/licenses/`.
+- The Clang/LLD 20.1.2 toolchain uses LLVM code under Apache-2.0 WITH LLVM-exception; the tagged LLVM license text is copied to `dist/licenses/LLVM-20.1.2-LICENSE.txt`.
+- The browsercc sysroot is derived from wasi-sdk 25.0 and includes wasi-libc and LLVM runtime pieces. Main license texts from wasi-libc's wasi-sdk-25 submodule commit, including musl, cloudlibc and musl-fts texts, are copied to `dist/licenses/`. Phase 4A added `wasi-libc-dlmalloc-NOTICE.txt` and `wasi-libc-musl-fts-NOTICE.txt` references: the packed `libc.a` contains `dlmalloc.o` and `fts.o`. The exact archive-member notice inventory remains open.
+- Clang/LLD JavaScript is Emscripten-generated. Its exact Emscripten build version is unconfirmed because browsercc used `emsdk install latest`. A current upstream Emscripten license text is copied as a **reference only**, pending build provenance confirmation.
 
-The sysroot archive holds headers and libraries and no notice files of its own, so
-the texts its components require are in `licenses/`. Every licence above allows the
-binaries to be redistributed as part of this site as long as the notices travel with
-them, which is what this folder does.
+Do not treat this candidate package as release-ready. The tracked root `LICENSE` now contains the Share-Alike Commercial License (SACL) v1.0 - DRAFT, the license the owner chose for project-owned material on 2026-11-30. Earlier records and the Phase 4A brief describe the project license as pending; this notice records the owner decision and changes nothing about third-party licenses.
+
+`playwright-core` is a development dependency and is not copied into `dist/`.
